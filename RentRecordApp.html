@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rent Record Application</title>
+  <style>
+    :root {
+      --primary: #2d3748;
+      --secondary: #4a5568;
+      --accent: #4299e1;
+      --success: #38a169;
+      --warning: #d69e2e;
+      --danger: #e53e3e;
+      --light: #f7fafn;
+      --dark: #1a202c;
+      --text: #2d3748;
+      --text-light: #718096;
+      --border: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      --primary: #a0aec0;
+      --secondary: #718096;
+      --accent: #3182ce;
+      --success: #38a169;
+      --warning: #d69e2e;
+      --danger: #e53e3e;
+      --light: #2d3748;
+      --dark: #1a202c;
+      --text: #f7fafn;
+      --text-light: #718096;
+      --border: #4a5568;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: var(--light);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    [data-theme="dark"] body {
+      background: var(--dark);
+    }
+
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: background 0.3s;
+    }
+
+    [data-theme="dark"] header {
+      background: #2d3748;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    /* Theme toggle */
+    .theme-toggle {
+      float: right;
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: var(--secondary);
+      transition: color 0.3s;
+    }
+
+    .theme-toggle:hover {
+      color: var(--primary);
+    }
+
+    /* Form Section */
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: background 0.3s;
+    }
+
+    [data-theme="dark"] .section {
+      background: #2d3748;
+    }
+
+    .section h2 {
+      margin: 0 0 15px 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.875rem;
+      background: white;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    [data-theme="dark"] .form-group input,
+    [data-theme="dark"] .form-group select,
+    [data-theme="dark"] .form-group textarea {
+      background: #4a5568;
+      border: 1px solid #4a5568;
+      color: white;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+    }
+
+    .form-group small {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    /* Action buttons */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.3s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      opacity: 0.9;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      opacity: 0.9;
+    }
+
+    .btn-small {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+    }
+
+    /* Records Table */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: var(--light);
+      padding: 12px 8px;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--secondary);
+      user-select: none;
+    }
+
+    [data-theme="dark"] table {
+      background: #2d3748;
+    }
+
+    [data-theme="dark"] th {
+      background: #4a5568;
+    }
+
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    [data-theme="dark"] td {
+      border-color: #4a5568;
+    }
+
+    tr:hover td {
+      background: var(--light);
+    }
+
+    [data-theme="dark"] tr:hover td {
+      background: #4a5568;
+    }
+
+    .status-badge {
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .status-paid {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-overdue {
+      background: #f8d7da;
+      color: #721f1f;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalIn 0.3s ease-out;
+    }
+
+    [data-theme="dark"] .modal-content {
+      background: #2d3748;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal h3 {
+      margin: 0 0 15px 0;
+      font-size: 1.25rem;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      color: var(--text-light);
+      font-size: 1.5rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: var(--danger);
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      background: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    [data-theme="dark"] .filter-bar {
+      background: #2d3748;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 150px;
+    }
+
+    .filter-group label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      background: white;
+      transition: border-color 0.3s;
+    }
+
+    [data-theme="dark"] .filter-group select,
+    [data-theme="dark"] .filter-group input {
+      background: #4a5568;
+      border: 1px solid #4a5568;
+      color: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filter-group {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>Rent Record Application</h1>
+      <span class="theme-toggle" onclick="toggleTheme()">🌙 Toggle Theme</span>
+    </header>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar" id="filterBar">
+      <div class="filter-group">
+        <label>Status Filter</label>
+        <select id="statusFilter">
+          <option value="">All Statuses</option>
+          <option value="paid">Paid</option>
+          <option value="pending">Pending</option>
+          <option value="overdue">Overdue</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Property Filter</label>
+        <input type="text" id="propertyFilter" placeholder="Filter by property...">
+      </div>
+      <div class="filter-group">
+        <label>Tenant Filter</label>
+        <input type="text" id="tenantFilter" placeholder="Filter by tenant...">
+      </div>
+    </div>
+
+    <!-- Add Record Section -->
+    <section class="section" id="addSection">
+      <h2>Add New Rent Record</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="recordDate" required>
+        </div>
+        <div class="form-group">
+          <label>Amount</label>
+          <input type="number" step="0.01" id="recordAmount" required>
+        </div>
+        <div class="form-group">
+          <label>Property</label>
+          <input type="text" id="recordProperty" required>
+        </div>
+        <div class="form-group">
+          <label>Tenant</label>
+          <input type="text" id="recordTenant" required>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="recordStatus" required>
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="openAddModal()">Add Record</button>
+          <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Records Table -->
+    <section class="section">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Property</th>
+              <th>Tenant</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTable">
+            <!-- Records will be injected here -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="recordModal" onclick="event.stopPropagation()">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <h3 id="modalTitle">Add Rent Record</h3>
+        <form id="recordForm">
+          <input type="hidden" id="recordId">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="modalDate" required>
+          </div>
+          <div class="form-group">
+            <label>Amount</label>
+            <input type="number" step="0.01" id="modalAmount" required>
+          </div>
+          <div class="form-group">
+            <label>Property</label>
+            <input type="text" id="modalProperty" required>
+          </div>
+          <div class="form-group">
+            <label>Tenant</label>
+            <input type="text" id="modalTenant" required>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="modalStatus" required>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+          <div class="actions" style="justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Record</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState">
+      <div>No rent records yet</div>
+      <button class="btn btn-secondary" onclick="openAddModal()">Add First Record</button>
+    </div>
+  </div>
+
+  <script>
+    // Initialize data from localStorage or use empty array
+    let records = JSON.parse(localStorage.getItem('rentRecords')) || [];
+    let editMode = false;
+    let editId = null;
+
+    // Theme management
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+      localStorage.setItem('theme', currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    // Check for saved theme preference
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+
+    // Render records
+    function renderRecords() {
+      const table = document.getElementById('recordsTable');
+      const emptyState = document.getElementById('emptyState');
+      const statusFilter = document.getElementById('statusFilter').value;
+      const propertyFilter = document.getElementById('propertyFilter').value.toLowerCase();
+      const tenantFilter = document.getElementById('tenantFilter').value.toLowerCase();
+
+      // Filter records
+      let filteredRecords = records;
+
+      if (statusFilter) {
+        filteredRecords = filteredRecords.filter(r => r.status === statusFilter);
+      }
+
+      if (propertyFilter) {
+        filteredRecords = filteredRecords.filter(r => r.property.toLowerCase().includes(propertyFilter));
+      }
+
+      if (tenantFilter) {
+        filteredRecords = filteredRecords.filter(r => r.tenant.toLowerCase().includes(tenantFilter));
+      }
+
+      // Clear existing rows
+      table.innerHTML = '';
+
+      if (filteredRecords.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      // Sort by date descending
+      filteredRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      // Render each record
+      filteredRecords.forEach((record, index) => {
+        const tr = document.createElement('tr');
+
+        // Status badge class
+        let statusClass = '';
+        if (record.status === 'paid') statusClass = 'status-paid';
+        else if (record.status === 'pending') statusClass = 'status-pending';
+        else if (record.status === 'overdue') statusClass = 'status-overdue';
+
+        tr.innerHTML = `
+          <td>${formatDate(record.date)}</td>
+          <td>Rs.${parseFloat(record.amount).toFixed(2)}</td>
+          <td>${record.property}</td>
+          <td>${record.tenant}</td>
+          <td><span class="status-badge ${statusClass}">${record.status}</span></td>
+          <td>
+            <button class="btn btn-small btn-secondary" onclick="openEditModal(${index})">Edit</button>
+            <button class="btn btn-small btn-danger" onclick="deleteRecord(${index})">Delete</button>
+          </td>
+        `;
+
+        table.appendChild(tr);
+      });
+    }
+
+    // Format date in dd-mm-yyyy format
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      return `${day}-${month}-${year}`;
+    }
+
+    // Open add modal
+    function openAddModal() {
+      editMode = false;
+      editId = null;
+      document.getElementById('modalTitle').textContent = 'Add Rent Record';
+      document.getElementById('recordId').value = '';
+      document.getElementById('recordForm').reset();
+      document.getElementById('recordModal').style.display = 'flex';
+    }
+
+    // Open edit modal
+    function openEditModal(index) {
+      editMode = true;
+      editId = index;
+      const record = records[index];
+      document.getElementById('modalTitle').textContent = 'Edit Rent Record';
+      document.getElementById('recordId').value = index;
+      document.getElementById('modalDate').value = record.date;
+      document.getElementById('modalAmount').value = record.amount;
+      document.getElementById('modalProperty').value = record.property;
+      document.getElementById('modalTenant').value = record.tenant;
+      document.getElementById('modalStatus').value = record.status;
+      document.getElementById('recordModal').style.display = 'flex';
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('recordModal').style.display = 'none';
+      document.getElementById('recordForm').reset();
+    }
+
+    // Clear form
+    function clearForm() {
+      document.getElementById('recordForm').reset();
+    }
+
+    // Save record (form submit handler)
+    document.getElementById('recordForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const formData = {
+        date: document.getElementById('modalDate').value,
+        amount: document.getElementById('modalAmount').value,
+        property: document.getElementById('modalProperty').value,
+        tenant: document.getElementById('modalTenant').value,
+        status: document.getElementById('modalStatus').value
+      };
+
+      if (editMode && editId !== null) {
+        // Update existing record
+        records[editId] = formData;
+        editId = null;
+        editMode = false;
+      } else {
+        // Add new record
+        records.push(formData);
+      }
+
+      // Save to localStorage
+      localStorage.setItem('rentRecords', JSON.stringify(records));
+
+      // Close modal and re-render
+      closeModal();
+      renderRecords();
+    });
+
+    // Delete record
+    function deleteRecord(index) {
+      if (confirm('Are you sure you want to delete this record?')) {
+        records.splice(index, 1);
+        localStorage.setItem('rentRecords', JSON.stringify(records));
+        renderRecords();
+      }
+    }
+
+    // Initial render
+    renderRecords();
+  </script>
+</body>
+</html>
